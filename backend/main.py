@@ -5,7 +5,9 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api.ai import router as ai_router
+from .api.database import router as database_router
 from .api.files import router as files_router
+from .api.terminal import router as terminal_router
 from .api.routes import router as api_router
 from .core.config import APP_VERSION, BACKEND_HOST, BACKEND_PORT
 from .database.connection import init_db
@@ -38,6 +40,8 @@ app.add_middleware(
 app.include_router(api_router)
 app.include_router(files_router)
 app.include_router(ai_router)
+app.include_router(database_router)
+app.include_router(terminal_router)
 
 
 @app.get("/")

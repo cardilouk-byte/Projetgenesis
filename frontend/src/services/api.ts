@@ -35,6 +35,19 @@ export interface AIConfig {
   has_api_key: boolean
 }
 
+export interface DbQueryResult {
+  columns: string[]
+  rows: unknown[][]
+  rowcount: number
+}
+
+export interface TerminalExecResult {
+  need_confirmation: boolean
+  command?: string
+  exit_code: number | null
+  output: string
+}
+
 export interface AIProvidersStatus {
   settings: AIConfig
   ollama_local: { url: string; detected: boolean; models: string[]; error: string | null }
@@ -144,4 +157,20 @@ export const api = {
     streamRequest('/api/ai/architect/analyze', { idea }, onChunk),
   generateRequirements: (idea: string, onChunk: (text: string) => void) =>
     streamRequest('/api/ai/requirements/generate', { idea }, onChunk),
+
+  terminalExec: (projectId: number, command: string, confirmed = false) =>
+    request<TerminalExecResult>(`/api/projects/${projectId}/terminal/exec`, {
+      method: 'POST',
+      body: JSON.stringify({ command, confirmed }),
+    }),
+
+  dbTables: (projectId: number, database: string) =>
+    request<{ tables: { name: string; sql: string }[] }>(
+      `/api/projects/${projectId}/database/tables?database=${encodeURIComponent(database)}`,
+    ),
+  dbQuery: (projectId: number, database: string, query: string) =>
+    request<DbQueryResult>(`/api/projects/${projectId}/database/query`, {
+      method: 'POST',
+      body: JSON.stringify({ database, query }),
+    }),
 }

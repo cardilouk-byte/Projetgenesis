@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import RightPanel from './components/RightPanel'
 import Sidebar from './components/Sidebar'
@@ -9,7 +9,6 @@ import { useAppStore } from './store/useAppStore'
 import AiAgents from './pages/AiAgents'
 import AiArchitect from './pages/AiArchitect'
 import ApiCenter from './pages/ApiCenter'
-import CodeStudio from './pages/CodeStudio'
 import DatabaseStudio from './pages/DatabaseStudio'
 import DebugCenter from './pages/DebugCenter'
 import Dashboard from './pages/Dashboard'
@@ -30,6 +29,8 @@ import TestingCenter from './pages/TestingCenter'
 import TerminalPage from './pages/TerminalPage'
 import UiUxDesigner from './pages/UiUxDesigner'
 import WorkflowAutomation from './pages/WorkflowAutomation'
+
+const CodeStudio = lazy(() => import('./pages/CodeStudio'))
 
 export default function App() {
   const theme = useAppStore((s) => s.theme)
@@ -72,7 +73,14 @@ export default function App() {
               <Route path="/requirements" element={<Requirements />} />
               <Route path="/architecture" element={<SystemArchitecture />} />
               <Route path="/designer" element={<UiUxDesigner />} />
-              <Route path="/code" element={<CodeStudio />} />
+              <Route
+                path="/code"
+                element={
+                  <Suspense fallback={<p className="p-6 text-sm text-slate-500">Chargement de l'éditeur…</p>}>
+                    <CodeStudio />
+                  </Suspense>
+                }
+              />
               <Route path="/files" element={<FileExplorer />} />
               <Route path="/database" element={<DatabaseStudio />} />
               <Route path="/api-center" element={<ApiCenter />} />
