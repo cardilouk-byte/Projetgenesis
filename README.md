@@ -39,7 +39,7 @@ PROJECT-GENESIS/
 | 1 | Fondations : layout 24 onglets, thème, backend, CRUD projets | **Livrée** |
 | 2 | Gestion de projets réelle : explorer de fichiers, historique | **Livrée** |
 | 3 | Moteur IA local (Ollama) : architect, requirements, chat streaming | **Livrée** |
-| 4 | Code Studio (Monaco), terminal sécurisé, Database Studio | **Livrée** (agents : à venir) |
+| 4 | Code Studio (Monaco), terminal sécurisé, Database Studio, agents (orchestration) | **Livrée** |
 | 5 | Tests, debug, deployment (build Windows) | À venir |
 | 6 | Workflows visuels, UI/UX designer, API center, sécurité, intégrations | À venir |
 
@@ -95,9 +95,17 @@ Fonctionnel et vérifié :
   (durcissement prévu phase 6).
 - **Database Studio réel** : bases SQLite dans le workspace projet, liste des tables et
   schéma, exécution d'une requête à la fois (200 lignes max), base créée si absente.
-- **Agents IA** : orchestration reportée (phase 4b) — aucune simulation d'agents.
+## État réel — Phase 4b (agents IA)
 
-Non implémenté (pages placeholder assumées, aucune simulation) : tests, debug, deployment, orchestration des agents IA, workflows, UI/UX designer, API center, sécurité avancée.
+- **12 rôles d'agents** définis (Project Manager, Architect, Frontend, Backend, Database, API,
+  UI/UX, Security, Testing, Debug, Documentation, DevOps).
+- **Coordinateur réel** : génère un plan JSON (2 à 4 tâches) à partir de l'objectif, puis exécute
+  les tâches **séquentiellement** via le moteur IA configuré (un seul moteur, les rôles sont des
+  prompts — aucune simulation de modèles multiples).
+- **Résultats persistés** en SQLite (`agent_tasks`) avec statut réel `done`/`error` ; historique
+  visible dans la page AI Agents. Erreurs provider remontées honnêtement (502).
+
+Non implémenté (pages placeholder assumées, aucune simulation) : tests, debug, deployment, workflows, UI/UX designer, API center, sécurité avancée.
 
 ## Prérequis
 

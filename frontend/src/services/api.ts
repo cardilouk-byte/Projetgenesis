@@ -35,6 +35,21 @@ export interface AIConfig {
   has_api_key: boolean
 }
 
+export interface AgentDef {
+  id: string
+  name: string
+  role: string
+}
+
+export interface AgentTask {
+  id: number
+  agent_role: string
+  task: string
+  status: string
+  result: string
+  created_at: string
+}
+
 export interface DbQueryResult {
   columns: string[]
   rows: unknown[][]
@@ -173,4 +188,13 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ database, query }),
     }),
+
+  agentsList: () => request<AgentDef[]>('/api/agents'),
+  runAgents: (projectId: number, goal: string, maxTasks = 3) =>
+    request<{ plan: { agent: string; task: string }[]; tasks: AgentTask[] }>(
+      `/api/projects/${projectId}/agents/run`,
+      { method: 'POST', body: JSON.stringify({ goal, max_tasks: maxTasks }) },
+    ),
+  agentTasks: (projectId: number) =>
+    request<AgentTask[]>(`/api/projects/${projectId}/agents/tasks`),
 }
