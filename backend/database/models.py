@@ -41,6 +41,18 @@ class Activity(Base):
     project: Mapped[Project | None] = relationship(back_populates="activities")
 
 
+class AgentTask(Base):
+    __tablename__ = "agent_tasks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    agent_role: Mapped[str] = mapped_column(String(50))
+    task: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    result: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class AISettings(Base):
     __tablename__ = "ai_settings"
 
