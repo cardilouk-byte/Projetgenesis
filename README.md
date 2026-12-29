@@ -36,7 +36,7 @@ PROJECT-GENESIS/
 | Phase | Contenu | État |
 |-------|---------|------|
 | 1 | Fondations : layout 24 onglets, thème, backend, CRUD projets | **En cours** |
-| 2 | Gestion de projets réelle : explorer de fichiers, historique | À venir |
+| 2 | Gestion de projets réelle : explorer de fichiers, historique | **Livrée** |
 | 3 | Moteur IA local (Ollama) : architect, requirements, chat streaming | À venir |
 | 4 | Code Studio (Monaco), terminal sandboxé, Database Studio, agents | À venir |
 | 5 | Tests, debug, deployment (build Windows) | À venir |
@@ -53,7 +53,19 @@ Fonctionnel et vérifié :
 - Dashboard / New Project / My Projects branchés sur l'API **réelle** (états chargement, erreur, vide inclus).
 - À la création d'un projet : ligne en base + dossier `workspace/project-<id>/` créé sur disque.
 
-Non implémenté (pages placeholder assumées, aucune simulation) : IA, éditeur de code, terminal, explorer de fichiers, base studio, tests, deployment.
+Non implémenté (pages placeholder assumées, aucune simulation) : IA, éditeur de code, terminal, base studio, tests, deployment.
+
+### État réel — Phase 2
+
+- **File Explorer réel** : arborescence du workspace projet, création de fichiers/dossiers,
+  lecture et édition de contenu (sauvegarde explicite), renommage, suppression avec confirmation.
+- **Sécurité** : chemins bloqués hors du workspace projet (`..`, absolu, liens symboliques),
+  suppression de la racine interdite, fichiers binaires > 1 Mo refusés à la lecture.
+- **Project History réel** : journal des activités par projet (créations, ouvertures,
+  modifications, renommages, suppressions) + flux global sur le Dashboard.
+- Ouverture d'un projet journalisée (`project.opened`) ; la barre de statut affiche le
+  nombre réel de fichiers du projet ouvert.
+- Le disque est la source de vérité pour les fichiers (modèle `ProjectFile` retiré).
 
 ## Prérequis
 

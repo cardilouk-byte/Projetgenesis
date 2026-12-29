@@ -7,18 +7,10 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from ..core.config import APP_VERSION, WORKSPACE_DIR
-from ..database.connection import SessionLocal
+from ..database.connection import get_db
 from ..database.models import Activity, Project
 
 router = APIRouter(prefix="/api")
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 class ProjectCreate(BaseModel):
@@ -35,6 +27,20 @@ class ProjectOut(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
+
+
+class ActivityOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    project_id: int | None
+    action: str
+    details: str
+    created_at: datetime
+
+
+class ActivityGlobalOut(ActivityOut):
+    project_name: str | None
 
 
 @router.get("/health")
@@ -84,6 +90,23 @@ def get_project(project_id: int, db: Session = Depends(get_db)):
     return project
 
 
+@router.post("/projects/{project_id}/open", response_model=ProjectOut)
+def open_project(project_id: int, db: Session = Depends(get_db)):
+    project = db.get(Project, project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Projet introuvable")
+    db.add(
+        Activity(
+            project_id=project.id,
+            action="project.opened",
+            details=f"Projet « {project.name} » ouvert",
+        )
+    )
+    db.commit()
+    db.refresh(project)
+    return project
+
+
 @router.delete("/projects/{project_id}", status_code=204)
 def delete_project(project_id: int, db: Session = Depends(get_db)):
     project = db.get(Project, project_id)
@@ -95,3 +118,37 @@ def delete_project(project_id: int, db: Session = Depends(get_db)):
     if folder.is_dir():
         shutil.rmtree(folder)
     return None
+
+
+@router.get("/projects/{project_id}/activities", response_model=list[ActivityOut])
+def project_activities(project_id: int, db: Session = Depends(get_db)):
+    if db.get(Project, project_id) is None:
+        raise HTTPException(status_code=404, detail="Projet introuvable")
+    return db.scalars(
+        select(Activity)
+        .where(Activity.project_id == project_id)
+        .order_by(Activity.created_at.desc())
+        .limit(200)
+    ).all()
+
+
+@router.get("/activities", response_model=list[ActivityGlobalOut])
+def global_activities(limit: int = 50, db: Session = Depends(get_db)):
+    limit = min(max(limit, 1), 200)
+    rows = db.execute(
+        select(Activity, Project.name)
+        .outerjoin(Project, Activity.project_id == Project.id)
+        .order_by(Activity.created_at.desc())
+        .limit(limit)
+    ).all()
+    return [
+        ActivityGlobalOut(
+            id=activity.id,
+            project_id=activity.project_id,
+            action=activity.action,
+            details=activity.details,
+            created_at=activity.created_at,
+            project_name=project_name,
+        )
+        for activity, project_name in rows
+    ]

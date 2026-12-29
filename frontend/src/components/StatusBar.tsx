@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, Database, RefreshCw, type LucideIcon } from 'lucide-react'
 import type { Health } from '../services/api'
+import { useAppStore } from '../store/useAppStore'
 
 function Item({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
@@ -28,6 +29,7 @@ interface Props {
 
 export default function StatusBar({ health, healthError, onRetry }: Props) {
   const seconds = useUptime()
+  const fileCount = useAppStore((s) => s.workspaceFileCount)
   const memory = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory
   const mem = memory ? `${(memory.usedJSHeapSize / 1048576).toFixed(0)} Mo` : '—'
 
@@ -44,7 +46,7 @@ export default function StatusBar({ health, healthError, onRetry }: Props) {
       )}
       <Item icon={Database}>{health ? `DB: ${health.database}` : 'DB: —'}</Item>
       <span>Phase 1/6</span>
-      <span>Fichiers : —</span>
+      <span>Fichiers : {fileCount ?? '—'}</span>
       <span>Erreurs : —</span>
       <span>Tests : —</span>
       <span>Mémoire : {mem}</span>

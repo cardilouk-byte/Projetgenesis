@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AlertTriangle, FolderOpen, FolderPlus, RefreshCw } from 'lucide-react'
-import { api } from '../services/api'
+import { actionLabel } from '../activityLabels'
+import { api, type Activity } from '../services/api'
 import { useAppStore, type ProjectSummary } from '../store/useAppStore'
 
 export default function Dashboard() {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null)
+  const [activities, setActivities] = useState<Activity[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const setActiveProject = useAppStore((s) => s.setActiveProject)
   const navigate = useNavigate()
@@ -16,15 +18,24 @@ export default function Dashboard() {
       .listProjects()
       .then(setProjects)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Erreur inconnue'))
+    api
+      .listActivities(6)
+      .then(setActivities)
+      .catch(() => setActivities([]))
   }, [])
 
   useEffect(() => {
     load()
   }, [load])
 
-  const open = (p: ProjectSummary) => {
-    setActiveProject(p)
-    navigate('/files')
+  const open = async (p: ProjectSummary) => {
+    try {
+      const opened = await api.openProject(p.id)
+      setActiveProject(opened)
+      navigate('/files')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erreur inconnue')
+    }
   }
 
   const drafts = projects?.filter((p) => p.status === 'draft').length ?? 0
@@ -123,11 +134,39 @@ export default function Dashboard() {
                       {p.status}
                     </span>
                     <button
-                      onClick={() => open(p)}
+                      onClick={() => void open(p)}
                       className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs hover:border-cyan-500 hover:text-cyan-500 dark:border-slate-700"
                     >
                       Ouvrir
                     </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/60">
+            <div className="border-b border-slate-200 p-4 dark:border-slate-800">
+              <h2 className="font-semibold">Activité récente</h2>
+            </div>
+            {activities === null ? (
+              <div className="m-4 h-20 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+            ) : activities.length === 0 ? (
+              <p className="p-4 text-sm text-slate-500">Aucune activité enregistrée.</p>
+            ) : (
+              <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+                {activities.map((a) => (
+                  <li key={a.id} className="flex items-center gap-3 p-3 text-sm">
+                    <span className="w-36 shrink-0 font-medium">{actionLabel(a.action)}</span>
+                    {a.project_name && (
+                      <span className="w-32 shrink-0 truncate text-xs text-slate-500">{a.project_name}</span>
+                    )}
+                    <span className="min-w-0 flex-1 truncate font-mono text-xs text-slate-500">
+                      {a.details}
+                    </span>
+                    <span className="shrink-0 text-xs text-slate-500">
+                      {new Date(a.created_at).toLocaleString('fr-FR')}
+                    </span>
                   </li>
                 ))}
               </ul>

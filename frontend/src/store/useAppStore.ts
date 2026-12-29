@@ -17,6 +17,8 @@ interface AppState {
   setActiveProject: (project: ProjectSummary | null) => void
   sidebarCollapsed: boolean
   toggleSidebar: () => void
+  workspaceFileCount: number | null
+  setWorkspaceFileCount: (count: number | null) => void
 }
 
 export const useAppStore = create<AppState>()(
@@ -28,6 +30,8 @@ export const useAppStore = create<AppState>()(
       setActiveProject: (project) => set({ activeProject: project }),
       sidebarCollapsed: false,
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+      workspaceFileCount: null,
+      setWorkspaceFileCount: (count) => set({ workspaceFileCount: count }),
     }),
     { name: 'genesis-preferences' },
   ),

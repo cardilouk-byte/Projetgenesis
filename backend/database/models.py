@@ -22,24 +22,9 @@ class Project(Base):
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
 
-    files: Mapped[list["ProjectFile"]] = relationship(
-        back_populates="project", cascade="all, delete-orphan"
-    )
     activities: Mapped[list["Activity"]] = relationship(
         back_populates="project", cascade="all, delete-orphan"
     )
-
-
-class ProjectFile(Base):
-    __tablename__ = "project_files"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
-    path: Mapped[str] = mapped_column(String(500))
-    name: Mapped[str] = mapped_column(String(200))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-
-    project: Mapped[Project] = relationship(back_populates="files")
 
 
 class Activity(Base):
