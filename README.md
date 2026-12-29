@@ -39,7 +39,7 @@ PROJECT-GENESIS/
 | 1 | Fondations : layout 24 onglets, thème, backend, CRUD projets | **Livrée** |
 | 2 | Gestion de projets réelle : explorer de fichiers, historique | **Livrée** |
 | 3 | Moteur IA local (Ollama) : architect, requirements, chat streaming | **Livrée** |
-| 4 | Code Studio (Monaco), terminal sandboxé, Database Studio, agents | À venir |
+| 4 | Code Studio (Monaco), terminal sécurisé, Database Studio | **Livrée** (agents : à venir) |
 | 5 | Tests, debug, deployment (build Windows) | À venir |
 | 6 | Workflows visuels, UI/UX designer, API center, sécurité, intégrations | À venir |
 
@@ -83,7 +83,21 @@ Fonctionnel et vérifié :
   de bout en bout. **À valider avec une vraie instance Ollama** sur votre machine
   (Settings → Tester la connexion).
 
-Non implémenté (pages placeholder assumées, aucune simulation) : éditeur de code, terminal, base studio, tests, deployment, agents.
+## État réel — Phase 4
+
+- **Code Studio réel** : éditeur **Monaco Editor** (moteur local, pas de CDN), coloration
+  syntaxique par extension, multi-onglets avec indicateurs de modification non enregistrée,
+  sauvegarde explicite via l'API fichiers.
+- **Terminal réel** : exécution de commandes dans le dossier workspace du projet
+  (timeout 30s, sortie bornée). Commandes système/destructives bloquées (`rm -rf /`,
+  installations paquets, `sudo`…) ou soumis à confirmation explicite (`rm`, `drop`…).
+  Chaque exécution est journalisée. **Filtre best-effort, pas un sandbox de sécurité complet**
+  (durcissement prévu phase 6).
+- **Database Studio réel** : bases SQLite dans le workspace projet, liste des tables et
+  schéma, exécution d'une requête à la fois (200 lignes max), base créée si absente.
+- **Agents IA** : orchestration reportée (phase 4b) — aucune simulation d'agents.
+
+Non implémenté (pages placeholder assumées, aucune simulation) : tests, debug, deployment, orchestration des agents IA, workflows, UI/UX designer, API center, sécurité avancée.
 
 ## Prérequis
 
