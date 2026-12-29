@@ -23,9 +23,14 @@ export default function MyProjects() {
     load()
   }, [load])
 
-  const open = (p: ProjectSummary) => {
-    setActiveProject(p)
-    navigate('/files')
+  const open = async (p: ProjectSummary) => {
+    try {
+      const opened = await api.openProject(p.id)
+      setActiveProject(opened)
+      navigate('/files')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erreur inconnue')
+    }
   }
 
   const remove = async (p: ProjectSummary) => {
@@ -109,7 +114,7 @@ export default function MyProjects() {
                 {p.status}
               </span>
               <button
-                onClick={() => open(p)}
+                onClick={() => void open(p)}
                 className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs hover:border-cyan-500 hover:text-cyan-500 dark:border-slate-700"
               >
                 Ouvrir
