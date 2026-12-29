@@ -1,0 +1,23 @@
+# JavaScript / Node
+node_modules/
+frontend/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Données locales
+*.db
+.env
+
+# Tauri / Rust
+src-tauri/target/
+
+# Workspace utilisateurs (données de projets)
+workspace/*
+!workspace/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

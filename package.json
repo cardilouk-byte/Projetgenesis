@@ -1,0 +1,14 @@
+{
+  "name": "project-genesis",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PROJECT GENESIS — Autonomous AI Software Factory",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "tauri": "tauri --config src-tauri/tauri.conf.json"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}
