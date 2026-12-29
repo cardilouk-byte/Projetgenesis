@@ -12,7 +12,7 @@ Plateforme desktop **Windows 10/11** (Tauri v2), local-first, sans abonnement cl
 | Frontend | React 18 + TypeScript + Vite + TailwindCSS + Zustand |
 | Backend | Python 3.12 + FastAPI + WebSocket |
 | Base de données | SQLite + SQLAlchemy |
-| IA (phase 3) | Provider-agnostic : Ollama local + APIs externes |
+| IA (phase 3) | Provider-agnostic : Ollama local + APIs compatibles OpenAI |
 
 ## Structure
 
@@ -21,9 +21,10 @@ PROJECT-GENESIS/
 ├── src-tauri/          # Desktop Tauri (Rust)
 ├── frontend/           # React + TypeScript + Vite + Tailwind
 ├── backend/            # FastAPI + SQLite
-│   ├── api/            # Routes REST
-│   ├── core/           # Configuration
-│   └── database/       # Modèles SQLAlchemy (Project, ProjectFile, Activity)
+│   ├── api/            # Routes REST (projets, fichiers, IA)
+│   ├── ai/             # Providers, prompts, contexte, settings
+│   ├── core/           # Configuration, sécurité workspace
+│   └── database/       # Modèles SQLAlchemy (Project, Activity, AISettings)
 ├── workspace/          # Projets utilisateurs (données locales, non versionnées)
 ├── tests/
 ├── package.json        # Scripts racine + CLI Tauri
@@ -35,9 +36,9 @@ PROJECT-GENESIS/
 
 | Phase | Contenu | État |
 |-------|---------|------|
-| 1 | Fondations : layout 24 onglets, thème, backend, CRUD projets | **En cours** |
+| 1 | Fondations : layout 24 onglets, thème, backend, CRUD projets | **Livrée** |
 | 2 | Gestion de projets réelle : explorer de fichiers, historique | **Livrée** |
-| 3 | Moteur IA local (Ollama) : architect, requirements, chat streaming | À venir |
+| 3 | Moteur IA local (Ollama) : architect, requirements, chat streaming | **Livrée** |
 | 4 | Code Studio (Monaco), terminal sandboxé, Database Studio, agents | À venir |
 | 5 | Tests, debug, deployment (build Windows) | À venir |
 | 6 | Workflows visuels, UI/UX designer, API center, sécurité, intégrations | À venir |
@@ -49,13 +50,11 @@ Fonctionnel et vérifié :
 - Layout complet : barre supérieure, sidebar 24 onglets navigables, panneau Genesis AI, barre de statut.
 - Thème sombre/clair persisté (localStorage), sidebar repliable.
 - Backend FastAPI : `GET /api/health`, CRUD `/api/projects`, WebSocket `/ws`, CORS local.
-- SQLite : tables `projects`, `project_files`, `activities` créées au démarrage.
+- SQLite : tables créées au démarrage (`projects`, `activities`, `ai_settings`).
 - Dashboard / New Project / My Projects branchés sur l'API **réelle** (états chargement, erreur, vide inclus).
 - À la création d'un projet : ligne en base + dossier `workspace/project-<id>/` créé sur disque.
 
-Non implémenté (pages placeholder assumées, aucune simulation) : IA, éditeur de code, terminal, base studio, tests, deployment.
-
-### État réel — Phase 2
+## État réel — Phase 2
 
 - **File Explorer réel** : arborescence du workspace projet, création de fichiers/dossiers,
   lecture et édition de contenu (sauvegarde explicite), renommage, suppression avec confirmation.
@@ -66,6 +65,25 @@ Non implémenté (pages placeholder assumées, aucune simulation) : IA, éditeur
 - Ouverture d'un projet journalisée (`project.opened`) ; la barre de statut affiche le
   nombre réel de fichiers du projet ouvert.
 - Le disque est la source de vérité pour les fichiers (modèle `ProjectFile` retiré).
+
+## État réel — Phase 3
+
+- **AI Provider Manager** : provider Ollama local (détection via `/api/tags`) et provider
+  compatible OpenAI (URL + clé API configurables). Configuration persistée en SQLite
+  (`ai_settings`) ; la clé API est write-only : jamais renvoyée par l'API ni loggée.
+- **Chat Genesis AI en streaming** : réponses token par token via `StreamingResponse`,
+  arrêt possible en cours de génération, historique de session envoyé au modèle
+  (contexte borné : 10 messages / 8000 caractères).
+- **AI Architect** : analyse d'une idée en 9 sections techniques, générée en Markdown.
+- **Requirements** : génération d'un cahier des charges en 15 sections + export `.md`.
+- Si aucun modèle n'est choisi, le premier modèle disponible du provider est utilisé
+  automatiquement. Erreurs provider affichées honnêtement dans l'interface.
+- Vérification effectuée avec un **serveur Ollama factice** (stub local reproduisant
+  `/api/tags` et `/api/chat` en NDJSON) : le client provider et le streaming sont testés
+  de bout en bout. **À valider avec une vraie instance Ollama** sur votre machine
+  (Settings → Tester la connexion).
+
+Non implémenté (pages placeholder assumées, aucune simulation) : éditeur de code, terminal, base studio, tests, deployment, agents.
 
 ## Prérequis
 
@@ -111,4 +129,4 @@ Copier `.env.example` vers `.env` pour adapter la base de données, le workspace
 
 ## Sécurité
 
-Phase 1 : application locale, CORS restreint à localhost/tauri. Les phases 4+ ajouteront sandbox d'exécution, validation des commandes et gestion des secrets (jamais en clair).
+Application locale, CORS restreint à localhost/tauri. Les phases 4+ ajouteront sandbox d'exécution, validation des commandes et gestion des secrets (jamais en clair).

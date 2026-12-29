@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from ..ai.settings import get_settings
 from ..core.config import APP_VERSION, WORKSPACE_DIR
 from ..database.connection import get_db
 from ..database.models import Activity, Project
@@ -46,12 +47,14 @@ class ActivityGlobalOut(ActivityOut):
 @router.get("/health")
 def health(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
+    settings = get_settings(db)
     return {
         "status": "ok",
         "version": APP_VERSION,
         "database": "sqlite",
         "workspace": str(WORKSPACE_DIR),
-        "ai": "unconfigured",
+        "ai": settings.provider,
+        "ai_model": settings.model or None,
     }
 
 
