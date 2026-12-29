@@ -25,6 +25,14 @@ def get_db():
 
 def init_db() -> None:
     from . import models  # noqa: F401
+    from .models import AISettings
 
     WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        if db.get(AISettings, 1) is None:
+            db.add(AISettings(id=1))
+            db.commit()
+    finally:
+        db.close()

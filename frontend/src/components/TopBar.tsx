@@ -26,8 +26,8 @@ export default function TopBar({ health }: { health: Health | null }) {
   const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
   const windowApi = isTauri ? getCurrentWindow() : null
 
-  const aiLabel = health ? (health.ai === 'unconfigured' ? 'IA non configurée' : 'IA en ligne') : 'IA —'
-  const aiColor = health ? (health.ai === 'unconfigured' ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-slate-500'
+  const aiLabel = health ? `IA : ${health.ai}` : 'IA —'
+  const aiColor = health ? 'bg-cyan-400' : 'bg-slate-500'
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/80 px-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/60">

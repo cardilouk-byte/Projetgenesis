@@ -39,3 +39,13 @@ class Activity(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     project: Mapped[Project | None] = relationship(back_populates="activities")
+
+
+class AISettings(Base):
+    __tablename__ = "ai_settings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider: Mapped[str] = mapped_column(String(50), default="ollama")
+    base_url: Mapped[str] = mapped_column(String(500), default="http://127.0.0.1:11434")
+    model: Mapped[str] = mapped_column(String(200), default="")
+    api_key: Mapped[str] = mapped_column(String(500), default="")

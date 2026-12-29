@@ -8,6 +8,7 @@ export interface Health {
   database: string
   workspace: string
   ai: string
+  ai_model?: string | null
 }
 
 export interface TreeNode {
@@ -27,6 +28,25 @@ export interface Activity {
   created_at: string
 }
 
+export interface AIConfig {
+  provider: string
+  base_url: string
+  model: string
+  has_api_key: boolean
+}
+
+export interface AIProvidersStatus {
+  settings: AIConfig
+  ollama_local: { url: string; detected: boolean; models: string[]; error: string | null }
+  active: {
+    provider: string
+    reachable: boolean
+    models: string[]
+    error: string | null
+    model_configured: string
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },
@@ -38,6 +58,32 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (res.status === 204) return undefined as T
   return (await res.json()) as T
+}
+
+async function streamRequest(
+  path: string,
+  body: unknown,
+  onChunk: (text: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  })
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { detail?: string } | null
+    throw new Error(body?.detail ?? `HTTP ${res.status}`)
+  }
+  if (!res.body) throw new Error('Réponse sans corps')
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    onChunk(decoder.decode(value, { stream: true }))
+  }
 }
 
 export const api = {
@@ -81,4 +127,21 @@ export const api = {
   listActivities: (limit = 50) => request<Activity[]>(`/api/activities?limit=${limit}`),
   listProjectActivities: (projectId: number) =>
     request<Activity[]>(`/api/projects/${projectId}/activities`),
+
+  getAIConfig: () => request<AIConfig>('/api/ai/config'),
+  updateAIConfig: (data: { provider?: string; base_url?: string; model?: string; api_key?: string }) =>
+    request<AIConfig>('/api/ai/config', { method: 'PUT', body: JSON.stringify(data) }),
+  testAIConnection: () =>
+    request<{ ok: boolean; models: string[] }>('/api/ai/test', { method: 'POST' }),
+  aiProviders: () => request<AIProvidersStatus>('/api/ai/providers'),
+  chat: (
+    message: string,
+    history: { role: string; content: string }[],
+    onChunk: (text: string) => void,
+    signal?: AbortSignal,
+  ) => streamRequest('/api/ai/chat', { message, history }, onChunk, signal),
+  analyzeIdea: (idea: string, onChunk: (text: string) => void) =>
+    streamRequest('/api/ai/architect/analyze', { idea }, onChunk),
+  generateRequirements: (idea: string, onChunk: (text: string) => void) =>
+    streamRequest('/api/ai/requirements/generate', { idea }, onChunk),
 }
